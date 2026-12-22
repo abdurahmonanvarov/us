@@ -1,0 +1,8 @@
+{
+  "name": "pubg-shop-bot",
+  "version": "1.1.0",
+  "main": "src/index.js",
+  "scripts": { "start": "node src/index.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "cors": "^2.8.5", "dotenv": "^16.4.7", "express": "^4.21.2", "grammy": "^1.35.0", "pg": "^8.13.3" }
+}

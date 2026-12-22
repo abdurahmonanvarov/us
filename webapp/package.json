@@ -1,0 +1,6 @@
+{
+  "name": "pubg-webapp",
+  "private": true,
+  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
+  "dependencies": { "next": "^15.5.9", "react": "^19.1.4", "react-dom": "^19.1.4" }
+}
