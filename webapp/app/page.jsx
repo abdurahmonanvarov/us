@@ -42,12 +42,21 @@ export default function Home() {
   const [mlUserId, setMlUserId] = useState("");
   const [mlZoneId, setMlZoneId] = useState("");
 
+  // Nickname tekshirish
+  const [nickname, setNickname] = useState(null);
+  const [checkingId, setCheckingId] = useState(false);
+
   const [order, setOrder] = useState(null);
   const [status, setStatus] = useState("pending");
   const [now, setNow] = useState(0);
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const isPubg = game === "pubg";
+  const valid = isPubg
+    ? /^\d{5,15}$/.test(pubgId)
+    : /^\d{5,12}$/.test(mlUserId) && /^\d{3,6}$/.test(mlZoneId);
 
   const load = () => {
     setError("");
@@ -72,6 +81,28 @@ export default function Home() {
     load();
   }, []);
 
+  // ID kiritilganda o'yinchi nickname'ini avtomatik tekshirish
+  useEffect(() => {
+    setNickname(null);
+    if (!valid) return;
+
+    const timer = setTimeout(() => {
+      setCheckingId(true);
+      api("/api/check-id", {
+        game,
+        userId: isPubg ? pubgId : mlUserId,
+        zoneId: isPubg ? undefined : mlZoneId,
+      })
+        .then((d) => {
+          if (d.found && d.nickname) setNickname(d.nickname);
+        })
+        .catch(() => {})
+        .finally(() => setCheckingId(false));
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [game, pubgId, mlUserId, mlZoneId, isPubg, valid]);
+
   function toggleTheme() {
     const isDark =
       theme === "dark" ||
@@ -87,6 +118,7 @@ export default function Home() {
   function switchGame(next) {
     setGame(next);
     setPkg(null);
+    setNickname(null);
     setError("");
     buzz();
   }
@@ -145,10 +177,6 @@ export default function Home() {
   const left = order
     ? Math.max(0, Math.floor((order.expiresAt - now) / 1000))
     : 0;
-  const isPubg = game === "pubg";
-  const valid = isPubg
-    ? /^\d{5,15}$/.test(pubgId)
-    : /^\d{5,12}$/.test(mlUserId) && /^\d{3,6}$/.test(mlZoneId);
 
   const activeList = isPubg ? packages : MLBB_PACKAGES;
   const accent = isPubg ? "var(--tint)" : "var(--tint-ml)";
@@ -221,6 +249,25 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* Nickname natijasi */}
+      {checkingId && (
+        <p style={{ fontSize: 13, color: "var(--sub)", margin: "6px 14px 0" }}>
+          O‘yinchi qidirilmoqda…
+        </p>
+      )}
+      {!checkingId && nickname && (
+        <p
+          style={{
+            fontSize: 14,
+            color: "var(--ok)",
+            fontWeight: 600,
+            margin: "6px 14px 0",
+          }}
+        >
+          ✓ O‘yinchi: {nickname}
+        </p>
+      )}
 
       <h2>{isPubg ? "UC miqdori" : "Olmos miqdori"}</h2>
       <div className="group">
